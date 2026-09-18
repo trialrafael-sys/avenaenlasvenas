@@ -296,8 +296,11 @@ label.field { font-size: 12px; color: var(--text2); display: block; margin-botto
 
   <div id="tab-cupones" style="display:none;">
     <div class="card">
-      <h3>Todos los cupones</h3>
-      <p class="sub" style="margin-top:4px;">Estado de cada cupón generado en el sistema</p>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+        <h3>Todos los cupones</h3>
+        <button class="btn-primary" onclick="exportCuponesCSV()"><i class="ti ti-download"></i> Exportar CSV</button>
+      </div>
+      <p class="sub">Estado de cada cupón generado en el sistema</p>
       <table class="t">
         <thead><tr><th>Código</th><th>Estado</th><th>Canjeado en</th><th>Fecha</th></tr></thead>
         <tbody id="all-coupons-body"></tbody>
@@ -538,6 +541,16 @@ function renderEnvios(){
   }).join('');
 }
 
+function exportCuponesCSV(){
+  const entries=Object.entries(appData.coupons);
+  if(!entries.length) return;
+  const rows=[['Código','Estado','Canjeado en','Fecha']];
+  entries.forEach(([code,c])=>rows.push([code, c.used?'Canjeado':'Disponible', c.usedAt||'', c.usedDate||'']));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='avena_cupones.csv'; a.click(); URL.revokeObjectURL(url);
+}
 function exportCSV(){
   const stats=getCafeStats().filter(s=>s.count>0);
   if(!stats.length) return;
